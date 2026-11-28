@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Miko</string>
+    <string name="title_background">切换背景</string>
 </resources>

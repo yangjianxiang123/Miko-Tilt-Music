@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Android 12+ 系统启动画面的定制。
+
+      默认会居中显示自适应图标——用户换了背景后，启动时先看到一个和当前界面无关的
+      图标再切过去，就是"闪一下"的来源。这里把图标设为透明、背景用淡紫渐变，
+      启动过程只剩一次平滑的底色过渡。
+    -->
+    <style name="Theme.Miko.Splash" parent="Theme.Miko">
+        <item name="android:windowSplashScreenBackground">@drawable/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+    </style>
+</resources>

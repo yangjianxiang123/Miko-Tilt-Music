@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     // AGP 9 自带 Kotlin 支持（内置 KGP），不再单独应用 org.jetbrains.kotlin.android。
     alias(libs.plugins.kotlin.compose)
+}
+
+// 从 local.properties 读取签名信息（该文件不入库），没有就跳过签名配置
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -20,12 +28,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val storePath = keystoreProps.getProperty("MIKO_STORE_FILE")
+        if (!storePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = rootProject.file(storePath)
+                storePassword = keystoreProps.getProperty("MIKO_STORE_PASSWORD")
+                keyAlias = keystoreProps.getProperty("MIKO_KEY_ALIAS")
+                keyPassword = keystoreProps.getProperty("MIKO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {

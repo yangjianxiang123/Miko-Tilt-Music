@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 深色模式：状态栏 / 导航栏用浅色图标，避免压暗壁纸后看不清系统图标。 -->
+    <style name="Theme.Miko" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_1</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+</resources>

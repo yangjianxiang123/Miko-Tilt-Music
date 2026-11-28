@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主界面在背景页退出时恢复不透明 -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="230"
+    android:fromAlpha="0.92"
+    android:toAlpha="1.0" />

@@ -1,6 +1,9 @@
 package com.miracles.miko
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,4 +59,65 @@ class ExampleUnitTest {
         assertEquals(-90f, tiltDegreesFromX(-50f), 0.0001f)
         assertTrue(tiltDegreesFromX(9.81f / 2) in 29f..31f)
     }
+
+    // ---------------------------------------------------------------------
+    // 取色（配色跟随壁纸）
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun seedFrom_findsDominantHue() {
+        // 大片浅粉白 + 少量饱和紫蓝：应该取到紫蓝那一簇，而不是被浅色淹没
+        val pixels = IntArray(200) { index ->
+            if (index < 180) argb(0xFFF7E3F1) else argb(0xFF5B4B9C)
+        }
+        val seed = PaletteGenerator.seedFrom(pixels)
+        assertNotNull(seed)
+        // 蓝紫色相大约在 240~260 之间
+        assertTrue("色相=${seed!!.hue}", seed.hue in 225f..275f)
+    }
+
+    @Test
+    fun seedFrom_ignoresGrayscale() {
+        val grays = intArrayOf(
+            argb(0xFF808080),
+            argb(0xFF202020),
+            argb(0xFFF0F0F0),
+            argb(0xFFB0B0B0),
+        )
+        assertNull(PaletteGenerator.seedFrom(grays))
+    }
+
+    @Test
+    fun seedFrom_emptyInputReturnsNull() {
+        assertNull(PaletteGenerator.seedFrom(IntArray(0)))
+    }
+
+    @Test
+    fun colorScheme_producesDistinctModeSchemes() {
+        val seed = PaletteGenerator.Seed(200f, 0.6f) // 青蓝
+        val light = PaletteGenerator.colorScheme(seed, isDark = false)
+        val dark = PaletteGenerator.colorScheme(seed, isDark = true)
+
+        assertNotEquals(light.primary, dark.primary)
+        assertNotEquals(light.surface, dark.surface)
+        // 主色相应该落在青蓝范围
+        assertTrue(light.primary.blue > light.primary.red)
+    }
+
+    @Test
+    fun colorScheme_fallbackWhenSeedMissing() {
+        val scheme = PaletteGenerator.colorScheme(null, isDark = false)
+        // 没有可用种子色时回落到默认粉紫，而不是崩掉
+        assertTrue(scheme.primary.red > scheme.primary.green)
+    }
+
+    @Test
+    fun hsl_extremesAreClamped() {
+        val white = PaletteGenerator.hsl(0f, 0f, 1f)
+        val black = PaletteGenerator.hsl(0f, 0f, 0f)
+        assertEquals(1f, white.red, 0.001f)
+        assertEquals(0f, black.red, 0.001f)
+    }
+
+    private fun argb(value: Long): Int = value.toInt()
 }

@@ -8,6 +8,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,106 @@ class MikoSettings private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_REVERSED, false)
         set(value) = prefs.edit().putBoolean(KEY_REVERSED, value).apply()
 
+    /**
+     * 界面深浅主题。
+     * 默认浅色（首次安装就是浅色，不跟随系统深色）；用户点切换按钮后固定为所选模式。
+     */
+    var themeMode: ThemeMode?
+        get() = ThemeMode.fromId(prefs.getString(KEY_THEME_MODE, null))
+        set(value) {
+            if (value == null) {
+                prefs.edit().remove(KEY_THEME_MODE).apply()
+            } else {
+                prefs.edit().putString(KEY_THEME_MODE, value.id).apply()
+            }
+        }
+
+    /** 界面实际采用的深浅模式。未手动设置过时默认浅色。 */
+    fun effectiveDark(systemDark: Boolean): Boolean = when (themeMode) {
+        ThemeMode.DARK -> true
+        else -> false
+    }
+
+    /**
+     * 当前选中的背景。
+     * 内置背景用 [BuiltInBackground] 的 id 表示，用户图片用 `custom:<图片uri>` 表示。
+     *
+     * 注意：切到内置背景**不会**忘记用户选过的图片，见 [customBackgroundUri]。
+     */
+    var backgroundChoice: String
+        get() = prefs.getString(KEY_BACKGROUND, null) ?: BuiltInBackground.DEFAULT.id
+        set(value) = prefs.edit().putString(KEY_BACKGROUND, value).apply()
+
+    /**
+     * 用户最近一次选择的自定义图片 uri（可能当前并未使用）。
+     *
+     * 单独存一份，这样「切回内置背景 → 再想用自定义图片」时不用重新从相册挑，
+     * 背景选择页也能一直显示这张图。
+     */
+    var customBackgroundUri: String?
+        get() = prefs.getString(KEY_CUSTOM_BACKGROUND_URI, null)
+        private set(value) {
+            if (value == null) {
+                prefs.edit().remove(KEY_CUSTOM_BACKGROUND_URI).apply()
+            } else {
+                prefs.edit().putString(KEY_CUSTOM_BACKGROUND_URI, value).apply()
+            }
+        }
+
+    /** 使用自定义图片作为背景（同时记住这张图）。 */
+    fun setCustomBackground(uriString: String) {
+        customBackgroundUri = uriString
+        backgroundChoice = "$CUSTOM_PREFIX$uriString"
+    }
+
+    /** 切回内置背景，但保留已选过的自定义图片。 */
+    fun useBuiltInBackground(background: BuiltInBackground) {
+        backgroundChoice = background.id
+    }
+
+    /** 彻底清除自定义图片（连同记忆的 uri）。 */
+    fun clearCustomBackground() {
+        prefs.edit()
+            .remove(KEY_CUSTOM_BACKGROUND_URI)
+            .putString(KEY_BACKGROUND, BuiltInBackground.DEFAULT.id)
+            .apply()
+    }
+
+    /**
+     * 按背景缓存配色种子（JSON 形式的 `背景标识 -> hue,saturation`）。
+     *
+     * 每张壁纸的种子色只算一次就长期保存：冷启动、以及**切换壁纸后回到主界面**，
+     * 都能在首帧直接命中缓存，不再出现"先显示默认色、几百毫秒后才变色"。
+     */
+    private fun paletteCacheMap(): MutableMap<String, String> {
+        val raw = prefs.getString(KEY_PALETTE_CACHE, null) ?: return mutableMapOf()
+        return runCatching {
+            val obj = org.json.JSONObject(raw)
+            mutableMapOf<String, String>().apply {
+                obj.keys().forEach { key -> put(key, obj.getString(key)) }
+            }
+        }.getOrElse { mutableMapOf() }
+    }
+
+    /** 取某个背景已缓存的配色种子。 */
+    fun cachedPaletteFor(backgroundKey: String): PaletteGenerator.Seed? {
+        val raw = paletteCacheMap()[backgroundKey] ?: return null
+        val parts = raw.split(',')
+        if (parts.size != 2) return null
+        val hue = parts[0].toFloatOrNull() ?: return null
+        val sat = parts[1].toFloatOrNull() ?: return null
+        return PaletteGenerator.Seed(hue, sat)
+    }
+
+    /** 缓存某个背景的配色种子。 */
+    fun putCachedPalette(backgroundKey: String, seed: PaletteGenerator.Seed) {
+        val map = paletteCacheMap()
+        map[backgroundKey] = "${seed.hue},${seed.saturation}"
+        val obj = org.json.JSONObject()
+        map.forEach { (k, v) -> obj.put(k, v) }
+        prefs.edit().putString(KEY_PALETTE_CACHE, obj.toString()).apply()
+    }
+
     fun resetToDefaults() {
         prefs.edit()
             .putFloat(KEY_THRESHOLD, DEFAULT_THRESHOLD)
@@ -62,6 +163,16 @@ class MikoSettings private constructor(context: Context) {
         private const val KEY_THRESHOLD = "threshold"
         private const val KEY_DEBOUNCE = "debounce_millis"
         private const val KEY_REVERSED = "reversed"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_BACKGROUND = "background"
+        private const val KEY_CUSTOM_BACKGROUND_URI = "custom_background_uri"
+        private const val KEY_PALETTE_CACHE = "palette_cache"
+
+        /** 用户自定义背景的前缀：custom:<content uri> */
+        const val CUSTOM_PREFIX = "custom:"
+
+        /** 默认背景（内置樱花图）的 id。 */
+        const val DEFAULT_BACKGROUND_ID = "blue_sky"
 
         const val DEFAULT_THRESHOLD = 3.0f
         const val DEFAULT_DEBOUNCE_MILLIS = 1000L
@@ -102,6 +213,80 @@ class MikoSettings private constructor(context: Context) {
 
         /** 任意线程可用，用于服务侧读取设置。 */
         fun create(context: Context): MikoSettings = MikoSettings(context)
+    }
+}
+
+/**
+ * 界面深浅主题。
+ *
+ * 只保留「浅色 / 深色」两种手动模式；没有手动选择过时跟随系统（见 [MikoSettings.themeMode] 为 null）。
+ */
+enum class ThemeMode(val id: String, val label: String) {
+    LIGHT("light", "浅色"),
+    DARK("dark", "深色");
+
+    /** 切换按钮：浅色 ↔ 深色。 */
+    fun toggle(): ThemeMode = if (this == LIGHT) DARK else LIGHT
+
+    companion object {
+        fun fromId(id: String?): ThemeMode? = when (id) {
+            LIGHT.id -> LIGHT
+            DARK.id -> DARK
+            else -> null
+        }
+    }
+}
+
+/**
+ * 内置背景。
+ *
+ * [resId] 是壁纸图片资源；[windowThemeBackground] 标记它是否作为启动窗口背景。
+ */
+enum class BuiltInBackground(
+    val id: String,
+    val label: String,
+    @DrawableRes val resId: Int,
+) {
+    BLUE_SKY("blue_sky", "Arona", R.drawable.bg_1),
+    MAID("maid", "Plana", R.drawable.bg_2),
+    SHIROKO("shiroko", "KEY", R.drawable.bg_3),
+    HINA("hina", "柯伊", R.drawable.bg_4),
+    EYE("eye", "爱丽丝", R.drawable.bg_5),
+    GRADIENT("gradient", "纯色", 0);
+
+    /** 是否为纯色背景（没有图片资源）。 */
+    val isGradient: Boolean get() = resId == 0
+
+    companion object {
+        /** 默认背景。 */
+        val DEFAULT = BLUE_SKY
+
+        /** 纯色背景的配色（浅色模式直接使用，深色模式压暗）。 */
+        val SOLID_COLOR = androidx.compose.ui.graphics.Color(0xFFB4CFE4)
+
+        /** 纯色背景对应的配色种子（由 #B4CFE4 换算：色相约 207°、饱和度约 0.44）。 */
+        val SOLID_SEED = PaletteGenerator.Seed(207f, 0.44f)
+
+        fun fromId(id: String?): BuiltInBackground =
+            entries.firstOrNull { it.id == id } ?: DEFAULT
+    }
+}
+
+/**
+ * 解析设置里的背景选择。
+ */
+sealed interface BackgroundSelection {
+    data class BuiltIn(val background: BuiltInBackground) : BackgroundSelection
+
+    data class Custom(val uri: String) : BackgroundSelection
+
+    companion object {
+        fun parse(choice: String): BackgroundSelection =
+            if (choice.startsWith(MikoSettings.CUSTOM_PREFIX)) {
+                Custom(choice.removePrefix(MikoSettings.CUSTOM_PREFIX))
+            } else {
+                BuiltIn(BuiltInBackground.fromId(choice))
+            }
     }
 }
 

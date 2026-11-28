@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  启动画面的背景色。
+  取默认壁纸（bg_1）中部的平均色调，让"系统启动屏 → 应用界面"的过渡更连贯：
+  先看到一个和壁纸同色系的底色，再淡入壁纸本身。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#D8E6F2"
+        android:centerColor="#B3CDE0"
+        android:endColor="#9FBBD2"
+        android:type="linear" />
+</shape>

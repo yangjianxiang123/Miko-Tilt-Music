@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".MikoApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -24,7 +25,7 @@
             android:exported="true"
             android:label="@string/app_name"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.Miko"
+            android:theme="@style/Theme.Miko.Splash"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
             <intent-filter>
@@ -39,6 +40,14 @@
             android:name=".MusicControlService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- 背景选择页 -->
+        <activity
+            android:name=".BackgroundActivity"
+            android:exported="false"
+            android:label="@string/title_background"
+            android:theme="@style/Theme.Miko"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

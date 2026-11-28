@@ -1,5 +1,6 @@
 package com.miracles.miko
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -94,16 +95,20 @@ private val MikoTypography = Typography(
 /**
  * 应用主题：Material3 配色 + 中文排版。
  *
+ * [colorScheme] 为空时使用内置的樱花粉紫配色；
+ * 传入了从背景图生成的配色时，界面整体会"跟着壁纸走"。
+ *
  * Surface 使用半透明底色，背景图透过卡片显示；
  * 页面最外层另有一层竖向渐变遮罩，保证浅色 / 深色模式下文字对比度都足够。
  */
 @Composable
 fun MikoTheme(
     darkTheme: Boolean = androidx.compose.foundation.isSystemInDarkTheme(),
+    colorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colorScheme ?: if (darkTheme) DarkColors else LightColors,
         typography = MikoTypography,
         content = content,
     )
