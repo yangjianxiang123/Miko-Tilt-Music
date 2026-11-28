@@ -44,7 +44,12 @@ android {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // 只对 androidx / kotlinx 做重打包。
+                // 不要放进 kotlin.**：R8 会把 kotlin 标准库的类搬到别的包，
+                // 而 Kotlin 内部有大量模块级访问的子类，搬包后触发
+                // IllegalAccessError（Class kotlin.collections.b extended by class wc is inaccessible），
+                // 表现就是应用一启动就闪退。
+                packageScope = setOf("androidx.**", "kotlinx.**")
             }
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
