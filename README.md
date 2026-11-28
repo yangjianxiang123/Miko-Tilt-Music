@@ -57,8 +57,8 @@ Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌 / 翻视
 
 ## 下载安装
 
-去 **[Releases](https://github.com/yangjianxiang123/first-android-app/releases)** 页面下载最新的
-`Miko-v1.0.apk`，然后在手机上安装。
+直接下载 **[Miko-v1.0.apk](https://github.com/yangjianxiang123/first-android-app/releases/download/v1.0.0/Miko-v1.0.apk)**，或到
+[Releases](https://github.com/yangjianxiang123/first-android-app/releases) 页面查看所有版本。然后在手机上安装。
 
 | 项目 | 要求 |
 | --- | --- |
