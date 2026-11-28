@@ -1,4 +1,4 @@
-# first-android-app · Miko
+# Miko · 倾斜切歌
 
 Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌 / 翻视频。**
 
@@ -57,8 +57,8 @@ Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌 / 翻视
 
 ## 下载安装
 
-直接下载 **[Miko-v1.0.apk](https://github.com/yangjianxiang123/first-android-app/releases/download/v1.0.0/Miko-v1.0.apk)**，或到
-[Releases](https://github.com/yangjianxiang123/first-android-app/releases) 页面查看所有版本。然后在手机上安装。
+直接下载 **[Miko-v1.0.apk](https://github.com/yangjianxiang123/Miko-Tilt-Music/releases/download/v1.0.0/Miko-v1.0.apk)**，或到
+[Releases](https://github.com/yangjianxiang123/Miko-Tilt-Music/releases) 页面查看所有版本。然后在手机上安装。
 
 | 项目 | 要求 |
 | --- | --- |
@@ -190,7 +190,7 @@ app/src/main/java/com/miracles/miko/
 git checkout e773ec4
 ```
 
-或在 GitHub 上打开提交 [`e773ec4`](https://github.com/yangjianxiang123/first-android-app/commit/e773ec4) → **Code** → **Download ZIP**。
+或在 GitHub 上打开提交 [`e773ec4`](https://github.com/yangjianxiang123/Miko-Tilt-Music/commit/e773ec4) → **Code** → **Download ZIP**。
 
 ## 作者
 
