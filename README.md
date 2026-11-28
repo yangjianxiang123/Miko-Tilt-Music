@@ -1,5 +1,7 @@
 # Miko · 倾斜切歌
 
+<img src="docs/social-preview.png" alt="Miko 倾斜切歌" width="100%" />
+
 Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌 / 翻视频。**
 
 > 本软件由 Miracles 开发，可随意更改、使用与学习。
