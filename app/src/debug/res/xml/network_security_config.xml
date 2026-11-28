@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      本地 Gradle 构建时会把依赖包（国内镜像 maven.aliyun.com 等）通过明文 HTTP
+      提供给资源链接进程。这里只对 localhost 放行明文，其余流量仍强制 HTTPS。
+    -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
