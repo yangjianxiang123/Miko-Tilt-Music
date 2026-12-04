@@ -11,6 +11,8 @@
 
     <!-- 保活：部分唤醒锁，保证熄屏后 CPU 不睡、传感器持续上报 -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 申请加入电池优化白名单：开启服务时自动弹系统对话框请用户允许 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".MikoApp"

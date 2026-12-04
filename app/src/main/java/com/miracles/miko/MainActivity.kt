@@ -118,16 +118,33 @@ class MainActivity : ComponentActivity() {
      */
     private lateinit var backgroundChoiceState: MutableStateFlow<String>
 
-    /** Android 13+ 通知权限：无论用户是否允许，都继续启动前台服务。 */
+    /** Android 13+ 通知权限：无论用户是否允许，都继续申请电池优化豁免并启动服务。 */
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-            startMusicService()
+            requestBatteryOptimizationThenStart()
         }
 
     override fun onStart() {
         super.onStart()
         // 兜底同步背景设置（背景页返回时也会通过 result 回调更早地同步一次）
         backgroundChoiceState.value = settings.backgroundChoice
+    }
+
+    /**
+     * 从系统设置对话框返回时继续启动服务。
+     *
+     * 申请电池优化豁免会跳到系统页面，回来后 onResume 被调用；
+     * 此时无论用户是否同意，都要把服务起来（不同意只是可能被系统限制，
+     * 应用本身仍能工作）。
+     */
+    override fun onResume() {
+        super.onResume()
+        if (pendingServiceStart) {
+            pendingServiceStart = false
+            val ignoring = BatteryOptimization.isIgnoring(this)
+            android.util.Log.i("MainActivity", "电池优化豁免: $ignoring")
+            startMusicService()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -213,7 +230,7 @@ class MainActivity : ComponentActivity() {
                         onThresholdChange = uiState::onThresholdProgressChanged,
                         onDebounceChange = uiState::onDebounceProgressChanged,
                         onReversedChange = uiState::onReversedChanged,
-                        onStartService = ::requestNotificationPermissionAndStart,
+                        onStartService = ::requestBatteryOptimizationThenStart,
                         onStopService = ::stopMusicService,
                         onResetSettings = ::resetSettings,
                         onOpenAuthorPage = ::openAuthorPage,
@@ -272,10 +289,37 @@ class MainActivity : ComponentActivity() {
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
         if (needsPermission) {
+            pendingServiceStart = true
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
-        startMusicService()
+        requestBatteryOptimizationThenStart()
+    }
+
+    /** 服务是否已经启动过（用于判断电池优化豁免后要不要接着启动）。 */
+    private var pendingServiceStart = false
+
+    /**
+     * 开启服务前，先请求「忽略电池优化」。
+     *
+     * 国产 ROM（小米 HyperOS、华为 EMUI 等）限制很严，不开这个的话
+     * 应用在后台会被冻结，倾斜切歌就失效了。
+     * 申请是自动的：弹系统对话框，用户允许或拒绝后都会继续启动服务。
+     */
+    private fun requestBatteryOptimizationThenStart() {
+        // 已经豁免，或系统版本太低不支持，直接启动
+        if (BatteryOptimization.isIgnoring(this)) {
+            startMusicService()
+            return
+        }
+
+        pendingServiceStart = true
+        val opened = BatteryOptimization.request(this)
+        if (!opened) {
+            // 连设置页都打不开（极少见），别卡住流程
+            pendingServiceStart = false
+            startMusicService()
+        }
     }
 
     /** 开启前台服务：通知栏常驻保活，后台持续监听传感器。 */
