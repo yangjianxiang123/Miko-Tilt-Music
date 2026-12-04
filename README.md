@@ -56,7 +56,7 @@ Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌。**
 
 ## 下载安装
 
-直接下载 **[Miko-v1.1.apk](https://github.com/yangjianxiang123/Miko-Tilt-Music/releases/download/v1.1/Miko-v1.1.apk)**，或到
+直接下载 **[Miko-v1.2.2.apk](https://github.com/yangjianxiang123/Miko-Tilt-Music/releases/download/v1.2/Miko-v1.2.2.apk)**，或到
 [Releases](https://github.com/yangjianxiang123/Miko-Tilt-Music/releases) 页面查看所有版本。然后在手机上安装。
 
 | 项目 | 要求 |
@@ -67,7 +67,7 @@ Miracles 的第一个安卓应用：**左右倾斜手机，就能切歌。**
 
 ### 安装步骤
 
-1. 在手机上打开上面的 Releases 链接，下载 `Miko-v1.1.apk`
+1. 在手机上打开上面的 Releases 链接，下载 `Miko-v1.2.2.apk`
 2. 点击下载好的文件安装。如果提示「禁止安装未知来源应用」，
    按提示允许浏览器（或文件管理器）安装应用即可
 3. 首次启动会请求**通知权限**，建议允许——否则通知栏常驻状态看不到
