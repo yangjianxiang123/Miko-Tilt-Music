@@ -132,6 +132,14 @@ class MikoSettings private constructor(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_KEEP_ALIVE, value).apply()
 
     /**
+     * 倾斜检测用哪个轴：自动跟随系统 / 强制竖屏 / 强制横屏。
+     * 默认自动。
+     */
+    var screenMode: ScreenMode
+        get() = ScreenMode.fromId(prefs.getString(KEY_SCREEN_MODE, null))
+        set(value) = prefs.edit().putString(KEY_SCREEN_MODE, value.id).apply()
+
+    /**
      * 按背景缓存配色种子（JSON 形式的 `背景标识 -> hue,saturation`）。
      *
      * 每张壁纸的种子色只算一次就长期保存：冷启动、以及**切换壁纸后回到主界面**，
@@ -185,6 +193,7 @@ class MikoSettings private constructor(context: Context) {
         private const val KEY_PALETTE_CACHE = "palette_cache"
         private const val KEY_SERVICE_WAS_RUNNING = "service_was_running"
         private const val KEY_KEEP_ALIVE = "keep_alive"
+        private const val KEY_SCREEN_MODE = "screen_mode"
 
         /** 用户自定义背景的前缀：custom:<content uri> */
         const val CUSTOM_PREFIX = "custom:"
@@ -252,6 +261,27 @@ enum class ThemeMode(val id: String, val label: String) {
             DARK.id -> DARK
             else -> null
         }
+    }
+}
+
+/**
+ * 倾斜检测使用的坐标轴。
+ *
+ * 加速度传感器的坐标系**不随屏幕旋转**，永远以手机的自然方向（竖屏）为准。
+ * 所以横屏拿手机时，物理上的"左右歪"对应的其实是 Y 轴，而不是 X 轴。
+ *
+ * - [AUTO]：跟随系统旋转自动切换（打游戏锁屏向时可能检测不到，需要手动指定）
+ * - [PORTRAIT]：固定用 X 轴
+ * - [LANDSCAPE]：固定用 Y 轴
+ */
+enum class ScreenMode(val id: String, val label: String) {
+    AUTO("auto", "自动"),
+    PORTRAIT("portrait", "竖屏"),
+    LANDSCAPE("landscape", "横屏");
+
+    companion object {
+        fun fromId(id: String?): ScreenMode =
+            entries.firstOrNull { it.id == id } ?: AUTO
     }
 }
 
@@ -387,6 +417,9 @@ class UiState(private val settings: MikoSettings) {
 
     var isReversed by mutableStateOf(settings.isReversed)
 
+    /** 倾斜检测的方向：自动 / 竖屏 / 横屏。 */
+    var screenMode by mutableStateOf(settings.screenMode)
+
     var tiltDegrees by mutableFloatStateOf(0f)
 
     /** null 表示尚未收到任何传感器回调；false 表示设备没有加速度传感器。 */
@@ -441,6 +474,11 @@ class UiState(private val settings: MikoSettings) {
         settings.isReversed = reversed
     }
 
+    fun onScreenModeChanged(mode: ScreenMode) {
+        screenMode = mode
+        settings.screenMode = mode
+    }
+
     fun onTiltChanged(degrees: Float) {
         isSensorAvailable = true
         tiltDegrees = degrees
@@ -459,6 +497,7 @@ class UiState(private val settings: MikoSettings) {
         thresholdProgress = MikoSettings.progressForThreshold(settings.threshold).toFloat()
         debounceProgress = MikoSettings.progressForDebounceMillis(settings.debounceMillis).toFloat()
         isReversed = settings.isReversed
+        screenMode = settings.screenMode
     }
 }
 

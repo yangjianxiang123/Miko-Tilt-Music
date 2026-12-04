@@ -230,6 +230,7 @@ class MainActivity : ComponentActivity() {
                         onThresholdChange = uiState::onThresholdProgressChanged,
                         onDebounceChange = uiState::onDebounceProgressChanged,
                         onReversedChange = uiState::onReversedChanged,
+                        onScreenModeChange = uiState::onScreenModeChanged,
                         onStartService = ::requestBatteryOptimizationThenStart,
                         onStopService = ::stopMusicService,
                         onResetSettings = ::resetSettings,
@@ -353,6 +354,7 @@ fun MainScreen(
     onThresholdChange: (Float) -> Unit,
     onDebounceChange: (Float) -> Unit,
     onReversedChange: (Boolean) -> Unit,
+    onScreenModeChange: (ScreenMode) -> Unit,
     onStartService: () -> Unit,
     onStopService: () -> Unit,
     onResetSettings: () -> Unit,
@@ -422,6 +424,11 @@ fun MainScreen(
                 isReversed = uiState.isReversed,
                 directionLabel = uiState.directionLabel,
                 onReversedChange = onReversedChange,
+            )
+
+            ScreenModeRow(
+                current = uiState.screenMode,
+                onModeChange = onScreenModeChange,
             )
 
             Row(
@@ -709,6 +716,66 @@ private fun DirectionRow(
 }
 
 /**
+ * 屏幕方向选择：自动 / 竖屏 / 横屏。
+ *
+ * 加速度传感器的坐标系不随屏幕旋转，横屏时物理上的"左右歪"对应的是另一个轴。
+ * 自动模式跟随系统旋转；部分游戏锁横屏但系统不跟着转时，可以手动指定。
+ */
+@Composable
+private fun ScreenModeRow(
+    current: ScreenMode,
+    onModeChange: (ScreenMode) -> Unit,
+) {
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 11.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column {
+                Text(
+                    text = "屏幕方向",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "横屏打游戏时选「横屏」，切歌就不会变成上下倾斜",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ScreenMode.entries.forEach { mode ->
+                    val selected = mode == current
+                    GlassButton(
+                        text = mode.label,
+                        onClick = { onModeChange(mode) },
+                        enabled = true,
+                        activeColor = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(34.dp),
+                        horizontalPadding = 8.dp,
+                        verticalPadding = 4.dp,
+                        fontSize = 13.sp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
  * 玻璃描边按钮。
  *
  * 不使用 Material 的 OutlinedButton：它在壁纸这种亮背景上，禁用态会把描边和文字
@@ -844,6 +911,7 @@ private fun MainScreenPreview() {
                 onThresholdChange = {},
                 onDebounceChange = {},
                 onReversedChange = {},
+                onScreenModeChange = {},
                 onStartService = {},
                 onStopService = {},
                 onResetSettings = {},

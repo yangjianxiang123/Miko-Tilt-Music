@@ -120,4 +120,39 @@ class ExampleUnitTest {
     }
 
     private fun argb(value: Long): Int = value.toInt()
+
+    // ---------------------------------------------------------------------
+    // 屏幕方向：竖屏取 X 轴，横屏取 Y 轴
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun tiltValue_picksXAxisInPortrait() {
+        // 竖屏：手机左右歪体现在 X 轴上
+        val values = floatArrayOf(3.5f, 7.2f, 9.8f)
+        assertEquals(3.5f, tiltValueFor(values, landscape = false), 0.0001f)
+    }
+
+    @Test
+    fun tiltValue_picksYAxisInLandscape() {
+        // 横屏：左右歪体现在 Y 轴上，X 轴此时代表屏幕的上下方向
+        val values = floatArrayOf(3.5f, 7.2f, 9.8f)
+        assertEquals(7.2f, tiltValueFor(values, landscape = true), 0.0001f)
+    }
+
+    @Test
+    fun tiltValue_landscapeIgnoresPortraitAxis() {
+        // 横屏时 X 轴变化不应影响结果（否则横屏会变成上下倾斜触发）
+        val a = tiltValueFor(floatArrayOf(0f, 5f, 9.8f), landscape = true)
+        val b = tiltValueFor(floatArrayOf(9f, 5f, 9.8f), landscape = true)
+        assertEquals(a, b, 0.0001f)
+    }
+
+    @Test
+    fun screenMode_roundTripsAndDefaultsToAuto() {
+        assertEquals(ScreenMode.AUTO, ScreenMode.fromId(null))
+        assertEquals(ScreenMode.AUTO, ScreenMode.fromId("unknown"))
+        for (mode in ScreenMode.entries) {
+            assertEquals(mode, ScreenMode.fromId(mode.id))
+        }
+    }
 }
