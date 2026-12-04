@@ -741,9 +741,11 @@ private fun ScreenModeRow(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "横屏打游戏时选「横屏」，切歌就不会变成上下倾斜",
+                    text = "横屏打游戏时选「横屏」，否则会变成上下倾斜",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
