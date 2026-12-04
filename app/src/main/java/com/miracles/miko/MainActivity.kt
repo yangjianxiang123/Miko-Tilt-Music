@@ -280,12 +280,15 @@ class MainActivity : ComponentActivity() {
 
     /** 开启前台服务：通知栏常驻保活，后台持续监听传感器。 */
     private fun startMusicService() {
+        // 记下来，开机后可自动恢复（只有用户主动开过才恢复）
+        settings.wasServiceRunning = true
         ContextCompat.startForegroundService(this, Intent(this, MusicControlService::class.java))
         uiState.refreshServiceState()
     }
 
     /** 停止前台服务。 */
     private fun stopMusicService() {
+        settings.wasServiceRunning = false
         stopService(Intent(this, MusicControlService::class.java))
         uiState.refreshServiceState()
     }

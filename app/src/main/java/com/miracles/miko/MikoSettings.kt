@@ -116,6 +116,22 @@ class MikoSettings private constructor(context: Context) {
     }
 
     /**
+     * 用户上一次是否开着服务。
+     * 用于开机自启：只有用户主动开过服务才恢复，不做无条件后台自启。
+     */
+    var wasServiceRunning: Boolean
+        get() = prefs.getBoolean(KEY_SERVICE_WAS_RUNNING, false)
+        set(value) = prefs.edit().putBoolean(KEY_SERVICE_WAS_RUNNING, value).apply()
+
+    /**
+     * 保活开关：任务被划掉后是否尝试重启服务、开机是否自动恢复。
+     * 默认开启，用户不希望后台常驻时可以关掉。
+     */
+    var keepAliveOnTaskRemoved: Boolean
+        get() = prefs.getBoolean(KEY_KEEP_ALIVE, true)
+        set(value) = prefs.edit().putBoolean(KEY_KEEP_ALIVE, value).apply()
+
+    /**
      * 按背景缓存配色种子（JSON 形式的 `背景标识 -> hue,saturation`）。
      *
      * 每张壁纸的种子色只算一次就长期保存：冷启动、以及**切换壁纸后回到主界面**，
@@ -167,6 +183,8 @@ class MikoSettings private constructor(context: Context) {
         private const val KEY_BACKGROUND = "background"
         private const val KEY_CUSTOM_BACKGROUND_URI = "custom_background_uri"
         private const val KEY_PALETTE_CACHE = "palette_cache"
+        private const val KEY_SERVICE_WAS_RUNNING = "service_was_running"
+        private const val KEY_KEEP_ALIVE = "keep_alive"
 
         /** 用户自定义背景的前缀：custom:<content uri> */
         const val CUSTOM_PREFIX = "custom:"
